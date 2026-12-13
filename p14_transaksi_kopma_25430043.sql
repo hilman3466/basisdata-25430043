@@ -56,19 +56,17 @@ ROLLBACK;
 SELECT @@in_transaction;                                                          -- 0
 
 -- =====================================================================
--- D.3 Simulasi listrik padam (dua jendela Shell, keduanya sebagai mhs_043)
+-- D.3 Simulasi listrik padam (koneksi diputus sebelum COMMIT)
 -- =====================================================================
--- Jendela 1:
---   USE kopma_043;
+-- Sesi 1 (mhs_043):
 --   START TRANSACTION;
 --   INSERT INTO penjualan (no_nota_penjualan, tgl_penjualan, id_petugas, id_anggota, bayar_penjualan)
 --   VALUES ('PJ-2611-0901', '2026-11-02 10:00:00', 3, 2, 6500);
 --   INSERT INTO detail_penjualan (id_penjualan, id_barang, qty_detail_penjualan, harga_satuan_detail_penjualan)
 --   SELECT LAST_INSERT_ID(), id_barang, 1, harga_jual_barang FROM barang WHERE kode_barang = 'ATK-002';
---   SELECT no_nota_penjualan FROM penjualan WHERE no_nota_penjualan = 'PJ-2611-0901';  -- terlihat di jendela 1
---   SELECT @@in_transaction;                                                          -- 1
---   (tutup jendela dengan tombol X, tanpa COMMIT)
--- Jendela 2:
+--   SELECT no_nota_penjualan, @@in_transaction FROM penjualan WHERE no_nota_penjualan = 'PJ-2611-0901';  -- terlihat, 1
+--   exit        -- klien terputus tanpa COMMIT, server membatalkan transaksi
+-- Sesi 2 (mhs_043, masuk ulang):
 --   USE kopma_043;
 --   SELECT COUNT(*) AS nota_0901 FROM penjualan WHERE no_nota_penjualan = 'PJ-2611-0901';  -- 0
 
